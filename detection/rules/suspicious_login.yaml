@@ -1,0 +1,5 @@
+id: suspicious_login
+title: Suspicious login
+summary: A success follows several failures for the same user.
+min_prior_failures: 3
+window_seconds: 600

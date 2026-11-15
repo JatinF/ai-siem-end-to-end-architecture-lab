@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Simulated SIEM analyst report</title>
+  <style>
+    body { font-family: Segoe UI, sans-serif; margin: 2rem; color: #1a1c1f; }
+    h1 { font-size: 1.4rem; }
+    .banner { background: #fff4d6; border: 1px solid #e0c36a; padding: 0.8rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0 2rem; }
+    th, td {
+      border: 1px solid #d5d8dd;
+      padding: 0.4rem 0.5rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f4f6f8; }
+  </style>
+</head>
+<body>
+  <h1>Simulated SIEM analyst report</h1>
+  <p class="banner">SYNTHETIC_SIEM_NOT_A_PRODUCTION_SYSTEM Deployment is NO-GO. This page is a static file.
+  React was not built. OpenSearch, Kafka, and Flink were not started.</p>
+  <h2>Measured comparison</h2>
+  <p>Served detector: rules</p>
+  <p>2000 events: sustained 100, 1000, 5000; missed none; 10000 events: sustained 100, 1000, 5000; missed none; 30000 events: sustained 100, 1000, 5000; missed none</p>
+  <h2>Findings</h2>
+  <table>
+    <thead><tr><th>Finding</th><th>Rule</th><th>Evidence</th><th>Summary</th></tr></thead>
+    <tbody>
+      <tr><td>SYN-FIND-password_spray-0001</td><td>password_spray</td><td>SYN-EVT-000400, SYN-EVT-000401, SYN-EVT-000402, SYN-EVT-000403, SYN-EVT-000404</td><td>5 accounts failed from 10.9.0.8.</td></tr>
+<tr><td>SYN-FIND-password_spray-0002</td><td>password_spray</td><td>SYN-EVT-000700, SYN-EVT-000701, SYN-EVT-000702, SYN-EVT-000703, SYN-EVT-000704</td><td>5 accounts failed from 10.8.0.4.</td></tr>
+<tr><td>SYN-FIND-privilege_change-0003</td><td>privilege_change</td><td>SYN-EVT-000900</td><td>Privilege change for SYN-USER-PRIV-900 succeeded.</td></tr>
+<tr><td>SYN-FIND-suspicious_login-0004</td><td>suspicious_login</td><td>SYN-EVT-001203</td><td>SYN-USER-SUS-1 succeeded after 3 failures.</td></tr>
+<tr><td>SYN-FIND-password_spray-0005</td><td>password_spray</td><td>SYN-EVT-002300, SYN-EVT-002301, SYN-EVT-002302, SYN-EVT-002303, SYN-EVT-002304</td><td>5 accounts failed from 10.9.0.18.</td></tr>
+<tr><td>SYN-FIND-password_spray-0006</td><td>password_spray</td><td>SYN-EVT-002500, SYN-EVT-002501, SYN-EVT-002502, SYN-EVT-002503, SYN-EVT-002504</td><td>5 accounts failed from 10.8.0.14.</td></tr>
+<tr><td>SYN-FIND-suspicious_login-0007</td><td>suspicious_login</td><td>SYN-EVT-002603</td><td>SYN-USER-SUS-2 succeeded after 3 failures.</td></tr>
+<tr><td>SYN-FIND-privilege_change-0008</td><td>privilege_change</td><td>SYN-EVT-002700</td><td>Privilege change for SYN-USER-PRIV-2700 succeeded.</td></tr>
+    </tbody>
+  </table>
+  <h2>Incidents</h2>
+  <table>
+    <thead><tr><th>Incident</th><th>Status</th><th>Assignee</th><th>Evidence</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>SYN-INC-0001</td><td>investigating</td><td>SYN-ANALYST-1</td><td>SYN-EVT-000400, SYN-EVT-000401, SYN-EVT-000402, SYN-EVT-000403, SYN-EVT-000404</td><td>Evidence copied from the finding.</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

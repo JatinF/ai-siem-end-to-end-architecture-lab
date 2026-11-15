@@ -1,0 +1,9 @@
+{
+  "loaded": false,
+  "title": "SIEM lab (not loaded)",
+  "panels": [
+    {"title": "Accepted events", "expr": "siem_events_accepted_total"},
+    {"title": "Dead letters", "expr": "siem_events_dead_lettered_total"},
+    {"title": "Findings", "expr": "siem_findings_total"}
+  ]
+}

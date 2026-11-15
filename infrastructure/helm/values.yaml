@@ -1,0 +1,3 @@
+applied: false
+replicaCount: 1
+image: siem-lab:local

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="240" viewBox="0 0 960 240">
+  <rect width="960" height="240" fill="#f7f8fa"/>
+  <g font-family="Segoe UI, sans-serif" font-size="14" fill="#1a1c1f">
+    <rect x="16" y="78" width="140" height="64" rx="8" fill="#e5f3ff" stroke="#9bb8d4"/>
+    <text x="86" y="106" text-anchor="middle">Synthetic events</text>
+    <text x="86" y="126" text-anchor="middle">auth cloud network</text>
+    <rect x="196" y="78" width="140" height="64" rx="8" fill="#e5f3ff" stroke="#9bb8d4"/>
+    <text x="266" y="106" text-anchor="middle">In-process log</text>
+    <text x="266" y="126" text-anchor="middle">validate enrich dedup</text>
+    <rect x="376" y="28" width="150" height="64" rx="8" fill="#e5f3ff" stroke="#9bb8d4"/>
+    <text x="451" y="56" text-anchor="middle">Rule engine</text>
+    <text x="451" y="76" text-anchor="middle">checkpointed windows</text>
+    <rect x="376" y="128" width="150" height="64" rx="8" fill="#e5f3ff" stroke="#9bb8d4"/>
+    <text x="451" y="156" text-anchor="middle">Postings index</text>
+    <text x="451" y="176" text-anchor="middle">user device address</text>
+    <rect x="566" y="78" width="150" height="64" rx="8" fill="#e5f3ff" stroke="#9bb8d4"/>
+    <text x="641" y="106" text-anchor="middle">Case book</text>
+    <text x="641" y="126" text-anchor="middle">findings and incidents</text>
+    <rect x="756" y="78" width="180" height="64" rx="8" fill="#fff4d6" stroke="#e0c36a"/>
+    <text x="846" y="106" text-anchor="middle">Analyst report</text>
+    <text x="846" y="126" text-anchor="middle">static HTML</text>
+  </g>
+  <g stroke="#5c6770" stroke-width="1.5" fill="none">
+    <path d="M156 110 H196"/>
+    <path d="M336 110 H376"/>
+    <path d="M451 92 V128"/>
+    <path d="M526 60 H641"/>
+    <path d="M526 160 H566 V110"/>
+    <path d="M716 110 H756"/>
+  </g>
+  <text x="16" y="220" font-family="Segoe UI, sans-serif" font-size="13" fill="#5c6770">Kafka, Flink, OpenSearch, MinIO, PostgreSQL, Grafana, and Kubernetes were not started.</text>
+</svg>

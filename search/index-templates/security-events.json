@@ -1,0 +1,17 @@
+{
+  "applied": false,
+  "index_patterns": ["security-events-*"],
+  "template": {
+    "settings": {"index.number_of_shards": 1},
+    "mappings": {
+      "properties": {
+        "tenant_id": {"type": "keyword"},
+        "user": {"type": "keyword"},
+        "device": {"type": "keyword"},
+        "src_ip": {"type": "keyword"},
+        "epoch": {"type": "long"},
+        "label": {"type": "keyword"}
+      }
+    }
+  }
+}

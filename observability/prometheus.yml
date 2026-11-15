@@ -1,0 +1,2 @@
+# not loaded. A Prometheus server was not started.
+scrape_configs: []

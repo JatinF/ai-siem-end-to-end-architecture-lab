@@ -1,0 +1,4 @@
+id: privilege_change
+title: Privilege change
+summary: A privilege change succeeds.
+window_seconds: 600

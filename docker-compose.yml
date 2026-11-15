@@ -1,0 +1,31 @@
+# External services are on the external profile and were not started.
+# The api service is on the lab profile and was not started.
+# CI runs docker compose config and docker build. It does not run docker compose up.
+name: siem-lab
+services:
+  api:
+    profiles: ["lab"]
+    build: .
+    ports:
+      - "8080:8080"
+  kafka:
+    profiles: ["external"]
+    image: apache/kafka:3.9.1
+  flink:
+    profiles: ["external"]
+    image: flink:1.20
+  opensearch:
+    profiles: ["external"]
+    image: opensearchproject/opensearch:2.19.1
+  minio:
+    profiles: ["external"]
+    image: minio/minio:latest
+  postgres:
+    profiles: ["external"]
+    image: postgres:16
+  grafana:
+    profiles: ["external"]
+    image: grafana/grafana:11.6.0
+  prometheus:
+    profiles: ["external"]
+    image: prom/prometheus:v3.4.0
