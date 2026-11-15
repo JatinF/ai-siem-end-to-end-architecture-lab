@@ -49,6 +49,8 @@ jobs:
           docker compose restart flink-jobmanager flink-taskmanager
           for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
             if docker compose exec -T flink-jobmanager mkdir -p /opt/flink/storage/checkpoints /opt/flink/storage/savepoints; then
+              # The image entrypoint drops to user flink. The volume is created as root.
+              docker compose exec -T flink-jobmanager chown -R flink:flink /opt/flink/storage
               exit 0
             fi
             sleep 5

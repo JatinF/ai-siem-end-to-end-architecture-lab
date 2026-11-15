@@ -15,13 +15,13 @@ import org.apache.flink.api.common.state.ValueState;
 import org.apache.flink.api.common.state.ValueStateDescriptor;
 import org.apache.flink.api.java.functions.KeySelector;
 import org.apache.flink.configuration.Configuration;
+import org.apache.flink.configuration.ExternalizedCheckpointRetention;
 import org.apache.flink.connector.base.DeliveryGuarantee;
 import org.apache.flink.connector.kafka.sink.KafkaRecordSerializationSchema;
 import org.apache.flink.connector.kafka.sink.KafkaSink;
 import org.apache.flink.connector.kafka.source.KafkaSource;
 import org.apache.flink.connector.kafka.source.enumerator.initializer.OffsetsInitializer;
-import org.apache.flink.streaming.api.datastream.DataStream;
-import org.apache.flink.streaming.api.environment.CheckpointConfig;
+import org.apache.flink.streaming.api.datastream.SingleOutputStreamOperator;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.apache.flink.streaming.api.functions.KeyedProcessFunction;
 import org.apache.flink.util.Collector;
@@ -46,7 +46,7 @@ public final class SprayJob {
         env.enableCheckpointing(5000L);
         env.getCheckpointConfig()
             .setExternalizedCheckpointRetention(
-                CheckpointConfig.ExternalizedCheckpointRetention.RETAIN_ON_CANCELLATION
+                ExternalizedCheckpointRetention.RETAIN_ON_CANCELLATION
             );
         KafkaSource<String> source = KafkaSource.<String>builder()
             .setBootstrapServers(args[0])
@@ -55,7 +55,7 @@ public final class SprayJob {
             .setStartingOffsets(OffsetsInitializer.earliest())
             .setValueOnlyDeserializer(new SimpleStringSchema())
             .build();
-        DataStream<String> findings = env
+        SingleOutputStreamOperator<String> findings = env
             .fromSource(source, WatermarkStrategy.noWatermarks(), "events")
             .uid("events")
             .keyBy(new SourceKey())
