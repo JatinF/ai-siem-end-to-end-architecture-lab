@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. The tests exercise the in-process stand-ins. A Kafka broker and a Flink job manager were not started.
+Accepted. The default tests exercise the in-process stand-ins. A Kafka broker and a Flink job manager were not started on this workstation. On `1ccada9`, GitHub Actions `ci` 43673280877 check `integration` 132687810770 started them on the hosted runner and passed the replay, savepoint, and search checks. No cluster rate was measured.
 
 ## Decision
 

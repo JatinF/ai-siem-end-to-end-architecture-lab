@@ -19,4 +19,4 @@ There is no screen recording. The analyst view committed in this repository is `
 
 ## Stop
 
-`python -m siem_lab gates` prints `deployment: NO-GO`. The integration job is the only path that starts the Compose external profile. Do not treat the benchmark rates as a cluster result.
+`python -m siem_lab gates` prints `deployment: NO-GO`. The integration job is the only path that starts the Compose external profile. On `1ccada9` the GitHub-hosted runner ran that job. This workstation did not. Do not treat the benchmark rates as a cluster result.

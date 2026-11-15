@@ -6,7 +6,7 @@ This is not a production system. It is not a SentinelOne product, and it is not 
 
 Notice: `SYNTHETIC_SIEM_NOT_A_PRODUCTION_SYSTEM`. Dataset: `siem-v1-seed-17`. Deployment: NO-GO. Price: none. Tokens: 0. A hosted model was not called.
 
-Kafka, Flink, OpenSearch, MinIO, PostgreSQL, Grafana, Prometheus, MLflow, Kubernetes, and a React build were not started. Docker is not installed on the authoring machine. The image build, when it is green, is the GitHub Actions `docker-build` job.
+On this workstation, Kafka, Flink, OpenSearch, MinIO, PostgreSQL, Grafana, Prometheus, MLflow, Kubernetes, and a React build were not started. Docker is not installed on the authoring machine. The image build, when it is green, is the GitHub Actions `docker-build` job. The `integration` job on a GitHub-hosted runner started Kafka, Flink, OpenSearch, PostgreSQL, Prometheus, and Grafana. MinIO was not part of that job. No cluster throughput was measured. The rates below are the in-process stand-in.
 
 ![In-process pipeline](docs/architecture.svg)
 
@@ -93,7 +93,7 @@ That candidate's held-out test scored precision 0.35714285714285715, recall 0.83
 
 ## Integration job
 
-`.github/workflows/ci.yml` has an `integration` job that starts Kafka, Flink, OpenSearch, PostgreSQL, Prometheus, and Grafana, submits `stream-processing/flink-job`, and runs `tests/integration`. This workstation has no Docker engine and no JDK, so those processes were not started here. The job is not recorded as green in this commit. `observability/grafana/dashboard.json` still has `"loaded": false`. The in-process case book still does not open a database connection.
+`.github/workflows/ci.yml` has an `integration` job that starts Kafka, Flink, OpenSearch, PostgreSQL, Prometheus, and Grafana, submits `stream-processing/flink-job`, and runs `tests/integration`. This workstation has no Docker engine and no JDK, so those processes were not started here. On `1ccada9`, that job passed 5 tests in 31.62 seconds. The checks were Kafka replay, a Flink savepoint restore of the spray window, a tenant-scoped OpenSearch query, a PostgreSQL case book across two connections, and a Prometheus scrape plus a Grafana dashboard load. The committed dashboard file still has `"loaded": false`. The in-process case book still does not open a database connection. MinIO was not started. No ingestion rate, lag, or latency number from Prometheus was written down, because the test only required the series to be present.
 
 ## Reproduce
 
@@ -114,6 +114,8 @@ The last local test run was 62 passed and 5 skipped. The skips are `tests/integr
 
 On `bbcb472`, Actions `ci` 43668949376 (`test` 132674473853, `docker-build` 132674474006) and `security` 43668949359 (`scan` 132674473854) succeeded. Annotation bodies for those three checks were `[]`. Docker image proof is that `docker-build` job. Local Docker was not run.
 
+On `1ccada9`, Actions `ci` 43673280877 (`test` 132687810504, `docker-build` 132687810711, `integration` 132687810770) and `security` 43673280881 (`scan` 132687810376) succeeded. Annotation bodies for those four checks were `[]`. That `integration` check is the runner proof for Kafka, Flink, OpenSearch, PostgreSQL, Prometheus, and Grafana. An earlier integration run on `c43447b` also passed 5 tests, and its integration check carried two `setup-java` v4 warnings, so that run is not the clean record.
+
 `gates` prints the not-run table and does not open a socket. An empty integration URL is `not-run`. A localhost URL is `local-configured`. Any other URL is `remote-blocked`, and the URL is not echoed.
 
 Lab tokens, all synthetic: `lab-analyst` and `lab-admin` on `SYN-TENANT-LANTERN`, `lab-other` on `SYN-TENANT-OTHER`. A caller cannot read another tenant's incident. An analyst who tries to suppress a rule receives 403. An admin can suppress. Suppression skips new alerts, keeps the finding, and writes an audit row.
@@ -121,17 +123,17 @@ Lab tokens, all synthetic: `lab-analyst` and `lab-admin` on `SYN-TENANT-LANTERN`
 ## Acceptance
 
 - [x] End-to-end path from synthetic events to incident `SYN-INC-0001`
-- [x] In-process log replay and duplicate-event tests. A Kafka broker was not started.
-- [x] Checkpoint restore test. A Flink job manager was not started.
-- [x] In-process high-cardinality query timings. OpenSearch was not queried.
+- [x] In-process log replay and duplicate-event tests. Kafka replay on the hosted runner is the integration job recorded above.
+- [x] In-process checkpoint restore. The hosted runner also restored a Flink savepoint in that job.
+- [x] In-process high-cardinality query timings. Those timings are not an OpenSearch rate. The hosted runner ran a separate tenant-scoped OpenSearch query in that job.
 - [x] Rule precision, recall, and false-positive rate on the labeled stream
 - [x] Isolation Forest compared with the frozen rule
 - [x] Seed-29 validation study. The production alerting threshold is not acceptable. The served detector stays `rules`.
 - [x] API, finding-contract, and interactive walkthrough tests
-- [ ] Prometheus and Grafana loaded with measured results. `observability/grafana/dashboard.json` has `"loaded": false`. The API exposes a private Prometheus registry. The integration job is the load path and is not recorded as green here.
+- [x] Prometheus and Grafana on the GitHub-hosted runner, in `ci` 43673280877 check `integration` 132687810770. The test scraped ingestion, lag, detection latency, query latency, and recovery series, and loaded a dashboard copy. `observability/grafana/dashboard.json` in git still has `"loaded": false`. This workstation did not start either server.
 - [x] Architecture decision records, including the validation protocol
 - [x] Setup, limitations, and the architecture drawing in this file
-- [ ] Docker Compose started on this workstation. Every service is on a profile. Local Docker was not run. The integration job is the start path and is not recorded as green here.
+- [x] Docker Compose external profile on the GitHub-hosted runner for that same integration check. Kafka, Flink, OpenSearch, PostgreSQL, Prometheus, and Grafana started there. MinIO did not. This workstation did not run Docker. Every service stays on a profile, so `docker compose up` with no profile still starts nothing.
 
 ## Layout
 

@@ -10,7 +10,7 @@ The log is the system of record. The search index is a derived postings map, reb
 
 The OpenSearch template in `search/index-templates/security-events.json` uses keyword fields for tenant, user, device, and source address, and a long for epoch. `"applied"` is false.
 
-Historical object storage and Parquet were not implemented. The MinIO service in Compose is on the `external` profile and was not started. PostgreSQL schema SQL is applied only by the integration job. The in-process case book does not open a connection. A PostgreSQL server was not started on this workstation.
+Historical object storage and Parquet were not implemented. The MinIO service in Compose is on the `external` profile and was not started, including by the integration job. PostgreSQL schema SQL is applied only by the integration job. The in-process case book does not open a connection. A PostgreSQL server was not started on this workstation. On `1ccada9`, the GitHub-hosted runner applied the schema and a second connection read the closed incident back.
 
 ## Measured interaction
 

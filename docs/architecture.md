@@ -25,19 +25,19 @@ flowchart LR
 
 | Concern | Stand-in | Status |
 | --- | --- | --- |
-| Kafka | `EventLog` append, replay, and event-id dedupe | broker not-run |
-| Flink | `RuleEngine` checkpoint of offset, windows, and dedupe keys | job manager not-run |
-| OpenSearch | tenant-scoped postings index | cluster not-run |
+| Kafka | `EventLog` append, replay, and event-id dedupe | not started on this workstation; runner job recorded in the README |
+| Flink | `RuleEngine` checkpoint of offset, windows, and dedupe keys | not started on this workstation; runner job recorded in the README |
+| OpenSearch | tenant-scoped postings index | not started on this workstation; runner job recorded in the README |
 | MinIO and Parquet | none | not-run |
-| PostgreSQL | in-memory case book; SQL is applied only by the integration job | not started on this workstation |
-| Grafana and Prometheus | dashboard `loaded: false`; client registry only | server not started on this workstation |
+| PostgreSQL | in-memory case book; SQL is applied only by the integration job | not started on this workstation; runner job recorded in the README |
+| Grafana and Prometheus | dashboard `loaded: false`; client registry only | not started on this workstation; runner loaded a copy |
 | MLflow | metrics in `benchmarks/latest.json` | not-run |
 | React | `analyst-ui/report.html` | build not-run |
 | Kubernetes | Helm values `applied: false` | not-run |
 
 The OpenSearch index template and the Grafana dashboard are parsed by tests and are not applied by the default process. Gates refuse to open a socket. A remote URL is classified as `remote-blocked` and is not printed.
 
-`.github/workflows/ci.yml` job `integration` is written to start Kafka, Flink, OpenSearch, PostgreSQL, Prometheus, and Grafana on a GitHub-hosted runner. This workstation has no Docker engine and no JDK. Those processes were not started here, and that job is not recorded as green yet. The rows above stay not started on this workstation.
+`.github/workflows/ci.yml` job `integration` starts Kafka, Flink, OpenSearch, PostgreSQL, Prometheus, and Grafana on a GitHub-hosted runner. This workstation has no Docker engine and no JDK. Those processes were not started here. On `1ccada9`, Actions `ci` 43673280877 check `integration` 132687810770 passed 5 tests in 31.62 seconds, and its annotation body was `[]`. MinIO was not started. No cluster rate was measured. The rows above stay not started on this workstation.
 
 ## Boundaries
 
