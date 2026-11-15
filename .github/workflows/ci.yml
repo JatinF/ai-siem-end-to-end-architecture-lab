@@ -39,9 +39,10 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y maven
       - run: sudo sysctl -w vm.max_map_count=262144
       - run: python -m pip install -e ".[dev,integration]"
-      - run: mvn -B -f stream-processing/flink-job/pom.xml package dependency:copy-dependencies -DincludeScope=runtime -DexcludeArtifactIds=jackson-databind,jackson-core,jackson-annotations -DoutputDirectory=stream-processing/flink-job/target/flink-lib
+      - run: mvn -B -f stream-processing/flink-job/pom.xml package dependency:copy-dependencies -DincludeScope=runtime -DexcludeGroupIds=com.fasterxml.jackson.core,com.fasterxml.jackson.datatype,org.slf4j,com.google.code.findbugs,org.checkerframework,com.google.errorprone,com.google.j2objc -DoutputDirectory=target/flink-lib
       - run: docker compose --profile external up -d kafka flink-jobmanager flink-taskmanager opensearch postgres grafana prometheus
       - run: |
+          ls stream-processing/flink-job/target/flink-lib
           for service in flink-jobmanager flink-taskmanager; do
             cid=$(docker compose ps -q "$service")
             docker cp stream-processing/flink-job/target/flink-lib/. "$cid:/opt/flink/lib/"
