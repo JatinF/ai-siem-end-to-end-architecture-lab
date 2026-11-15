@@ -15,8 +15,8 @@ DATASET = "siem-v1-seed-17"
 ORIGIN = datetime(2026, 1, 1, tzinfo=UTC)
 
 
-def mix(left: int, right: int) -> int:
-    value = ((left + SEED) * 0x9E3779B1) ^ (right * 0x85EBCA77)
+def mix(left: int, right: int, seed: int = SEED) -> int:
+    value = ((left + seed) * 0x9E3779B1) ^ (right * 0x85EBCA77)
     value &= 0xFFFFFFFF
     value ^= value >> 16
     return value
@@ -58,16 +58,16 @@ def _event(
     )
 
 
-def generate_labeled(count: int = 3000) -> list[Event]:
+def generate_labeled(count: int = 3000, seed: int = SEED) -> list[Event]:
     """Build a time-ordered labeled stream with attacks in both splits."""
     events = [
         _event(
             index,
             action="login",
             outcome="success",
-            user=f"SYN-USER-{mix(index, 3) % 400:04d}",
-            device=f"SYN-DEV-{mix(index, 4) % 80:04d}",
-            src_ip=f"10.1.{mix(index, 5) % 50}.{mix(index, 6) % 200}",
+            user=f"SYN-USER-{mix(index, 3, seed) % 400:04d}",
+            device=f"SYN-DEV-{mix(index, 4, seed) % 80:04d}",
+            src_ip=f"10.1.{mix(index, 5, seed) % 50}.{mix(index, 6, seed) % 200}",
             label="benign",
         )
         for index in range(count)

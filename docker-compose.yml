@@ -1,6 +1,8 @@
-# External services are on the external profile and were not started.
-# The api service is on the lab profile and was not started.
-# CI runs docker compose config and docker build. It does not run docker compose up.
+# External services are on the external profile.
+# `docker compose up` with no profile starts nothing.
+# The integration job starts Kafka, Flink, OpenSearch, PostgreSQL, Prometheus, and Grafana.
+# `docker compose config` does not start them. MinIO stays on the profile and is not started
+# by that job.
 name: siem-lab
 services:
   api:
@@ -11,21 +13,106 @@ services:
   kafka:
     profiles: ["external"]
     image: apache/kafka:3.9.1
-  flink:
+    hostname: kafka
+    ports:
+      - "9094:9094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT_HOST://localhost:9094,PLAINTEXT://kafka:19092
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_LISTENERS: CONTROLLER://:29093,PLAINTEXT_HOST://:9094,PLAINTEXT://:19092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      KAFKA_HEAP_OPTS: -Xms512M -Xmx512M
+  flink-jobmanager:
     profiles: ["external"]
-    image: flink:1.20
+    image: flink:1.20.1-java17
+    user: "0:0"
+    command: jobmanager
+    ports:
+      - "8081:8081"
+    volumes:
+      - flink-data:/opt/flink/storage
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        parallelism.default: 1
+        jobmanager.memory.process.size: 1024m
+        taskmanager.memory.process.size: 1280m
+        taskmanager.numberOfTaskSlots: 2
+        state.checkpoints.dir: file:///opt/flink/storage/checkpoints
+        execution.checkpointing.interval: 5000
+        execution.checkpointing.externalized-checkpoint-retention: RETAIN_ON_CANCELLATION
+  flink-taskmanager:
+    profiles: ["external"]
+    image: flink:1.20.1-java17
+    user: "0:0"
+    command: taskmanager
+    depends_on:
+      - flink-jobmanager
+    volumes:
+      - flink-data:/opt/flink/storage
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        parallelism.default: 1
+        taskmanager.numberOfTaskSlots: 2
+        taskmanager.memory.process.size: 1280m
+        state.checkpoints.dir: file:///opt/flink/storage/checkpoints
   opensearch:
     profiles: ["external"]
     image: opensearchproject/opensearch:2.19.1
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
   minio:
     profiles: ["external"]
     image: minio/minio:latest
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: labminio
+      MINIO_ROOT_PASSWORD: labminio-secret
   postgres:
     profiles: ["external"]
     image: postgres:16
+    environment:
+      POSTGRES_USER: siem
+      POSTGRES_PASSWORD: siem
+      POSTGRES_DB: siem
+    ports:
+      - "5432:5432"
   grafana:
     profiles: ["external"]
     image: grafana/grafana:11.6.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: lab
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    ports:
+      - "3000:3000"
   prometheus:
     profiles: ["external"]
     image: prom/prometheus:v3.4.0
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus.integration.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+volumes:
+  flink-data:

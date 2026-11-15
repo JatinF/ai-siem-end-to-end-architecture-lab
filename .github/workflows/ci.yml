@@ -23,3 +23,35 @@ jobs:
       - uses: actions/checkout@v7
       - run: docker build -t ai-siem-end-to-end-architecture-lab:ci .
       - run: docker compose config
+
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y maven
+      - run: sudo sysctl -w vm.max_map_count=262144
+      - run: python -m pip install -e ".[dev,integration]"
+      - run: mvn -B -f stream-processing/flink-job/pom.xml package dependency:copy-dependencies -DincludeScope=runtime -DexcludeArtifactIds=jackson-databind,jackson-core,jackson-annotations -DoutputDirectory=stream-processing/flink-job/target/flink-lib
+      - run: docker compose --profile external up -d kafka flink-jobmanager flink-taskmanager opensearch postgres grafana prometheus
+      - run: |
+          for service in flink-jobmanager flink-taskmanager; do
+            cid=$(docker compose ps -q "$service")
+            docker cp stream-processing/flink-job/target/flink-lib/. "$cid:/opt/flink/lib/"
+          done
+          docker compose restart flink-jobmanager flink-taskmanager
+          for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            if docker compose exec -T flink-jobmanager mkdir -p /opt/flink/storage/checkpoints /opt/flink/storage/savepoints; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - run: SIEM_INTEGRATION=1 python -m pytest -o addopts= tests/integration -q

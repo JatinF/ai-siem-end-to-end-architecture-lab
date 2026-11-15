@@ -1,8 +1,8 @@
-"""Prometheus instruments on a private registry. No server is started."""
+"""Prometheus instruments on a private registry. No server is started here."""
 
 from __future__ import annotations
 
-from prometheus_client import CollectorRegistry, Counter
+from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram
 
 
 class Instruments:
@@ -31,5 +31,25 @@ class Instruments:
         self.search_unavailable = Counter(
             "siem_search_unavailable_total",
             "Search calls refused because the index was marked down.",
+            registry=self.registry,
+        )
+        self.recoveries = Counter(
+            "siem_recoveries_total",
+            "Times the in-process checkpoint was restored.",
+            registry=self.registry,
+        )
+        self.processing_lag = Gauge(
+            "siem_processing_lag_events",
+            "Accepted events past the saved checkpoint offset.",
+            registry=self.registry,
+        )
+        self.detection_latency = Histogram(
+            "siem_detection_latency_seconds",
+            "Wall time of one in-process detection pass.",
+            registry=self.registry,
+        )
+        self.query_latency = Histogram(
+            "siem_query_latency_seconds",
+            "Wall time of one tenant-scoped index search.",
             registry=self.registry,
         )

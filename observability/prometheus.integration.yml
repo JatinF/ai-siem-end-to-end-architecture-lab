@@ -1,0 +1,7 @@
+# Mounted only by the integration workflow. observability/prometheus.yml is not loaded.
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: siem-lab
+    static_configs:
+      - targets: ["host.docker.internal:9095"]

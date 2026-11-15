@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SIEM lab walkthrough</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; max-width: 52rem; }
+    button { margin: 0 0.4rem 0.4rem 0; }
+    pre { background: #f4f4f4; padding: 1rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Synthetic analyst walkthrough</h1>
+  <p>This page drives the in-process lab. It does not start Kafka, Flink, or OpenSearch.</p>
+  <label>Token <input id="token" value="lab-analyst"></label>
+  <div>
+    <button id="ingest" type="button">Ingest spray sample</button>
+    <button id="findings" type="button">Show findings</button>
+    <button id="open" type="button">Open incident</button>
+    <button id="assign" type="button">Assign analyst</button>
+    <button id="note" type="button">Add note</button>
+    <button id="investigating" type="button">Mark investigating</button>
+    <button id="contained" type="button">Mark contained</button>
+    <button id="closed" type="button">Resolve incident</button>
+  </div>
+  <pre id="log">Waiting.</pre>
+  <script>
+    const log = document.getElementById("log");
+    let findingId = "";
+    let incidentId = "";
+    function headers() {
+      return {
+        "authorization": "Bearer " + document.getElementById("token").value,
+        "content-type": "application/json"
+      };
+    }
+    async function call(method, path, body) {
+      const response = await fetch(path, {
+        method: method,
+        headers: headers(),
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+      const text = await response.text();
+      log.textContent = response.status + " " + path + "\n" + text;
+      if (!response.ok) {
+        throw new Error(response.status + " " + path);
+      }
+      return JSON.parse(text);
+    }
+    document.getElementById("ingest").onclick = async function () {
+      const sample = await call("GET", "/api/v1/walkthrough/sample");
+      await call("POST", "/api/v1/events", sample);
+    };
+    document.getElementById("findings").onclick = async function () {
+      const body = await call("GET", "/api/v1/findings");
+      findingId = body.findings.length ? body.findings[0].finding_id : "";
+    };
+    document.getElementById("open").onclick = async function () {
+      const body = await call("POST", "/api/v1/incidents", {finding_ids: [findingId], assignee: null});
+      incidentId = body.incident_id;
+    };
+    document.getElementById("assign").onclick = async function () {
+      await call("POST", "/api/v1/incidents/" + incidentId + "/assign", {assignee: "SYN-ANALYST-1"});
+    };
+    document.getElementById("note").onclick = async function () {
+      await call("POST", "/api/v1/incidents/" + incidentId + "/notes", {text: "Evidence copied from the finding."});
+    };
+    document.getElementById("investigating").onclick = async function () {
+      await call("POST", "/api/v1/incidents/" + incidentId + "/status", {status: "investigating"});
+    };
+    document.getElementById("contained").onclick = async function () {
+      await call("POST", "/api/v1/incidents/" + incidentId + "/status", {status: "contained"});
+    };
+    document.getElementById("closed").onclick = async function () {
+      await call("POST", "/api/v1/incidents/" + incidentId + "/status", {status: "closed"});
+    };
+  </script>
+</body>
+</html>

@@ -1,6 +1,8 @@
-"""In-process pipeline. Kafka, Flink, and OpenSearch are not started."""
+"""In-process pipeline. Kafka, Flink, and OpenSearch are not started here."""
 
 from __future__ import annotations
+
+import time
 
 from siem_lab.cases import CaseBook
 from siem_lab.correlation import Correlation, correlate
@@ -36,11 +38,13 @@ class Lab:
             elif len(self.log.dead_letters) > dead:
                 self.instruments.dead_letters.inc()
         self._detect()
+        self._set_lag()
         return accepted
 
     def checkpoint(self) -> int:
         self.engine.save()
         self.checkpoint_offset = self.engine.state.offset
+        self._set_lag()
         return self.checkpoint_offset
 
     def recover(self) -> int:
@@ -49,7 +53,9 @@ class Lab:
         offset = self.checkpoint_offset
         self.engine.crash_and_restore()
         removed = self.cases.drop_after(offset)
+        self.instruments.recoveries.inc()
         self._detect()
+        self._set_lag()
         return removed
 
     def rebuild_index(self) -> None:
@@ -64,6 +70,7 @@ class Lab:
         return [item for item in correlate(findings, by_id) if item.tenant_id == tenant_id]
 
     def _detect(self) -> None:
+        started = time.perf_counter()
         known = set(self.cases.findings)
         self.engine.process(self.log.events)
         by_id = {event.event_id: event for event in self.log.events}
@@ -73,3 +80,8 @@ class Lab:
             evidence = [by_id[item] for item in finding.evidence_event_ids if item in by_id]
             self.cases.publish(finding, evidence)
             self.instruments.findings.inc()
+        self.instruments.detection_latency.observe(time.perf_counter() - started)
+
+    def _set_lag(self) -> None:
+        saved = 0 if self.checkpoint_offset is None else self.checkpoint_offset
+        self.instruments.processing_lag.set(max(0, len(self.log.events) - saved))

@@ -1,9 +1,44 @@
 {
   "loaded": false,
+  "uid": "siem-lab",
   "title": "SIEM lab (not loaded)",
+  "schemaVersion": 39,
   "panels": [
-    {"title": "Accepted events", "expr": "siem_events_accepted_total"},
-    {"title": "Dead letters", "expr": "siem_events_dead_lettered_total"},
-    {"title": "Findings", "expr": "siem_findings_total"}
+    {
+      "type": "stat",
+      "title": "Ingestion",
+      "targets": [{"expr": "siem_events_accepted_total", "refId": "A"}],
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0}
+    },
+    {
+      "type": "stat",
+      "title": "Processing lag",
+      "targets": [{"expr": "siem_processing_lag_events", "refId": "A"}],
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0}
+    },
+    {
+      "type": "stat",
+      "title": "Detection latency",
+      "targets": [{"expr": "siem_detection_latency_seconds_count", "refId": "A"}],
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0}
+    },
+    {
+      "type": "stat",
+      "title": "Query latency",
+      "targets": [{"expr": "siem_query_latency_seconds_count", "refId": "A"}],
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0}
+    },
+    {
+      "type": "stat",
+      "title": "Failure recovery",
+      "targets": [{"expr": "siem_recoveries_total", "refId": "A"}],
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 4}
+    },
+    {
+      "type": "stat",
+      "title": "Dead letters",
+      "targets": [{"expr": "siem_events_dead_lettered_total", "refId": "A"}],
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 4}
+    }
   ]
 }

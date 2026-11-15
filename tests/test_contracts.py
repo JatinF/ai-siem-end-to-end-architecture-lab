@@ -28,7 +28,7 @@ def test_unapplied_service_markers() -> None:
     assert template["applied"] is False
     assert dashboard["loaded"] is False
     assert helm["applied"] is False
-    assert "NOT APPLIED" in postgres
+    assert "does not open a connection" in postgres
     assert "not loaded" in prometheus
     assert 'profiles: ["external"]' in compose
     assert 'profiles: ["lab"]' in compose

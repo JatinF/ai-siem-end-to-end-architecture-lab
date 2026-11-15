@@ -12,6 +12,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("command", nargs="?", default="gates")
     args = parser.parse_args(argv)
+    if args.command == "walkthrough":
+        from siem_lab.walkthrough import run_walkthrough
+
+        print(json.dumps(run_walkthrough(), indent=2))
+        return 0
     if args.command != "gates":
         print("unknown command")
         return 2

@@ -77,6 +77,24 @@ Cardinality of that load: 15543 users, 4989 devices, 29854 source addresses.
 
 Encoded JSON for those 30,000 events is 10127443 bytes, which is 337.58143333333334 bytes per event. Dividing a decimal petabyte (`10**15`) by that figure gives 2962248220009.73 events. That is design arithmetic, not a load test. `petabyte` in the gates report is `not-run`.
 
+## Validation study
+
+`benchmarks/selection-seed-29.json` is a separate protocol from `benchmarks/latest.json`. `decision.py` was not edited. The seed-17 test slice was not used to choose a candidate. The grid and the accept rule are in `src/siem_lab/selection.py`.
+
+The draw is `generate_labeled(3000, seed=29)`. The cut is chronological: 1800 train, 600 validation, 600 test. Scenario indexes are the same template as seed 17, so the later spray sits in validation and the later benign NAT burst sits in the test slice.
+
+On validation, rules scored precision 1.0, recall 0.625, false-positive rate 0.0. `forest-p5-burst` scored precision 1.0, recall 1.0, false-positive rate 0.0, threshold -0.10562173344418824. It was the selected candidate. Burst features are the original five plus `failure` and `src_prior_count`.
+
+That candidate's held-out test scored precision 0.35714285714285715, recall 0.8333333333333334, false-positive rate 0.015151515151515152, with 5 true positives, 9 false positives, 1 false negative, and 585 true negatives. Rules on the same test slice scored precision 0.2857142857142857, recall 0.3333333333333333, false-positive rate 0.008417508417508417. The production bar is validation and test precision at least 0.9, recall at least 0.5, and false-positive rate at most 0.01. Validation met it. The test missed precision and false-positive rate. `production_alerting_threshold_acceptable` is false. The candidate was not replaced. The published served detector remains `rules`.
+
+## Analyst walkthrough
+
+`analyst-ui/walkthrough.html` posts a five-event spray through the API, then opens, assigns, notes, and closes an incident. `python -m siem_lab.walkthrough` runs the same path in process. The static report is unchanged. This page does not start Kafka, Flink, or OpenSearch.
+
+## Integration job
+
+`.github/workflows/ci.yml` has an `integration` job that starts Kafka, Flink, OpenSearch, PostgreSQL, Prometheus, and Grafana, submits `stream-processing/flink-job`, and runs `tests/integration`. This workstation has no Docker engine and no JDK, so those processes were not started here. The job is not recorded as green in this commit. `observability/grafana/dashboard.json` still has `"loaded": false`. The in-process case book still does not open a database connection.
+
 ## Reproduce
 
 Python 3.12.10. From this directory:
@@ -88,10 +106,11 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\mypy.exe
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\python.exe -m siem_lab.bench
+.\.venv\Scripts\python.exe -m siem_lab.walkthrough
 .\.venv\Scripts\python.exe -m siem_lab gates
 ```
 
-The last local test run was 55 passed, with one Starlette deprecation warning about `httpx` and `httpx2`. `httpx` stays at 0.28.1. Coverage was 97.69 percent. Ruff was clean. Mypy was clean on 21 source files. The measurement command printed no estimator warning.
+The last local test run was 62 passed and 5 skipped. The skips are `tests/integration`, because Kafka, Flink, and OpenSearch were not started. There was one Starlette deprecation warning about `httpx` and `httpx2`. `httpx` stays at 0.28.1. Coverage was 95.67 percent. Ruff was clean. Mypy was clean on 24 source files. The measurement command printed no estimator warning.
 
 On `bbcb472`, Actions `ci` 43668949376 (`test` 132674473853, `docker-build` 132674474006) and `security` 43668949359 (`scan` 132674473854) succeeded. Annotation bodies for those three checks were `[]`. Docker image proof is that `docker-build` job. Local Docker was not run.
 
@@ -107,18 +126,19 @@ Lab tokens, all synthetic: `lab-analyst` and `lab-admin` on `SYN-TENANT-LANTERN`
 - [x] In-process high-cardinality query timings. OpenSearch was not queried.
 - [x] Rule precision, recall, and false-positive rate on the labeled stream
 - [x] Isolation Forest compared with the frozen rule
-- [x] API and finding-contract tests
-- [ ] Prometheus and Grafana loaded with measured results. `observability/grafana/dashboard.json` has `"loaded": false`. The API exposes a private Prometheus registry only.
-- [x] Six architecture decision records
+- [x] Seed-29 validation study. The production alerting threshold is not acceptable. The served detector stays `rules`.
+- [x] API, finding-contract, and interactive walkthrough tests
+- [ ] Prometheus and Grafana loaded with measured results. `observability/grafana/dashboard.json` has `"loaded": false`. The API exposes a private Prometheus registry. The integration job is the load path and is not recorded as green here.
+- [x] Architecture decision records, including the validation protocol
 - [x] Setup, limitations, and the architecture drawing in this file
-- [ ] Docker Compose started. Every service is on a profile. Local Docker was not run.
+- [ ] Docker Compose started on this workstation. Every service is on a profile. Local Docker was not run. The integration job is the start path and is not recorded as green here.
 
 ## Layout
 
-`src/siem_lab` is the executed code. `detection/rules` holds the YAML thresholds 5 and 3, which match the engine. `schemas/security_event.json` is the event contract. `search/index-templates/security-events.json` has `"applied": false`. `infrastructure/postgres/schema.sql` says `NOT APPLIED`. `infrastructure/helm/values.yaml` has `applied: false`. `stream-processing/` describes the Flink-shaped operators and states that the cluster was not started.
+`src/siem_lab` is the executed code. `detection/rules` holds the YAML thresholds 5 and 3, which match the engine and the Flink spray job. `schemas/security_event.json` is the event contract. `search/index-templates/security-events.json` has `"applied": false`. `infrastructure/postgres/schema.sql` is applied only by the integration job. The in-process case book does not open a connection. `infrastructure/helm/values.yaml` has `applied: false`. `stream-processing/flink-job` is the checkpointed spray job. A job manager was not started on this workstation.
 
 ## Limitations
 
-The log is one process and one partition. The search index assumes appends are in time order and is rebuilt from the log. Finding ids are not stable across a checkpoint rewind; evidence event ids are the contract. Window features are computed at detection time from prior outcomes, not stored on the event, and the label is not a feature. There is no parquet writer, no object-storage upload, and no multi-tenant cluster. The analyst page is static HTML generated by the benchmark.
+The default log is one process and one partition. The search index assumes appends are in time order and is rebuilt from the log. Finding ids are not stable across a checkpoint rewind; evidence event ids are the contract. Window features are computed at detection time from prior outcomes, not stored on the event, and the label is not a feature. There is no parquet writer, no object-storage upload, and no multi-tenant cluster. `analyst-ui/report.html` is the static measurement page. `analyst-ui/walkthrough.html` drives the in-process API. Asset rows in the PostgreSQL book stay in process memory.
 
 Further reading: [docs/architecture.md](docs/architecture.md), [docs/threat-model.md](docs/threat-model.md), [docs/demo.md](docs/demo.md), [docs/ai-sdlc.md](docs/ai-sdlc.md), and [docs/runbooks/replay.md](docs/runbooks/replay.md).
