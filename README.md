@@ -93,6 +93,8 @@ py -3.12 -m venv .venv
 
 The last local test run was 55 passed, with one Starlette deprecation warning about `httpx` and `httpx2`. `httpx` stays at 0.28.1. Coverage was 97.69 percent. Ruff was clean. Mypy was clean on 21 source files. The measurement command printed no estimator warning.
 
+On `bbcb472`, Actions `ci` 43668949376 (`test` 132674473853, `docker-build` 132674474006) and `security` 43668949359 (`scan` 132674473854) succeeded. Annotation bodies for those three checks were `[]`. Docker image proof is that `docker-build` job. Local Docker was not run.
+
 `gates` prints the not-run table and does not open a socket. An empty integration URL is `not-run`. A localhost URL is `local-configured`. Any other URL is `remote-blocked`, and the URL is not echoed.
 
 Lab tokens, all synthetic: `lab-analyst` and `lab-admin` on `SYN-TENANT-LANTERN`, `lab-other` on `SYN-TENANT-OTHER`. A caller cannot read another tenant's incident. An analyst who tries to suppress a rule receives 403. An admin can suppress. Suppression skips new alerts, keeps the finding, and writes an audit row.
