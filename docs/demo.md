@@ -1,6 +1,6 @@
 # Demo
 
-There is no screen recording. The analyst view committed in this repository is `analyst-ui/report.html`.
+There is no screen recording. The analyst view committed in this repository is `analyst-ui/report.html`, generated from the measurement run.
 
 ## Path
 

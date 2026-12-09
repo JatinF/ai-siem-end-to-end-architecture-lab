@@ -1,4 +1,4 @@
-"""Architecture diagram definitions.
+"""Hand-drawn diagrams for this repository: python docs/diagrams/draw.py
 
 Writes docs/diagrams/sketch-*.svg. Edit the specs here, never the SVGs.
 Output is deterministic (seeded jitter).
