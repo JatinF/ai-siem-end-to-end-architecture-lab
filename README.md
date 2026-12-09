@@ -133,3 +133,13 @@ Lab tokens, all synthetic: `lab-analyst` and `lab-admin` on `SYN-TENANT-LANTERN`
 The default log is one process and one partition. The search index assumes appends are in time order and is rebuilt from the log. Finding ids are not stable across a checkpoint rewind; evidence event ids are the contract. Window features are computed at detection time from prior outcomes, not stored on the event, and the label is not a feature. There is no parquet writer, no object-storage upload, and no multi-tenant cluster. `analyst-ui/report.html` is the static measurement page. `analyst-ui/walkthrough.html` drives the in-process API. Asset rows in the PostgreSQL book stay in process memory.
 
 Further reading: [docs/architecture.md](docs/architecture.md), [docs/threat-model.md](docs/threat-model.md), [docs/demo.md](docs/demo.md), [docs/ai-sdlc.md](docs/ai-sdlc.md), and [docs/runbooks/replay.md](docs/runbooks/replay.md).
+
+### To reach GO
+
+Each item is a gate this repository has not passed yet. Tick it only with a recorded run.
+
+- [ ] Run the log on more than one partition and show that ordering and replay still hold.
+- [ ] Write parquet and upload to object storage, then rebuild the index from that copy.
+- [ ] Run on a multi-tenant cluster with tenant isolation checked.
+- [ ] Move asset rows out of process memory into PostgreSQL and survive a restart.
+- [ ] Measure detection on a non-synthetic, consented log sample.
