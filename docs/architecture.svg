@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="240" viewBox="0 0 960 240">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="240" viewBox="0 0 960 240" role="img">
+  <title>AI SIEM lab: synthetic events to an analyst report</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5c6770"/></marker></defs>
   <rect width="960" height="240" fill="#f7f8fa"/>
   <g font-family="Segoe UI, sans-serif" font-size="14" fill="#1a1c1f">
     <rect x="16" y="78" width="140" height="64" rx="8" fill="#e5f3ff" stroke="#9bb8d4"/>
@@ -22,12 +24,11 @@
     <text x="846" y="126" text-anchor="middle">static HTML</text>
   </g>
   <g stroke="#5c6770" stroke-width="1.5" fill="none">
-    <path d="M156 110 H196"/>
-    <path d="M336 110 H376"/>
-    <path d="M451 92 V128"/>
-    <path d="M526 60 H641"/>
-    <path d="M526 160 H566 V110"/>
-    <path d="M716 110 H756"/>
+    <path d="M156 110 H196" marker-end="url(#arrow)"/>
+    <path d="M336 110 H356 V60 H376" marker-end="url(#arrow)"/>
+    <path d="M336 110 H356 V160 H376" marker-end="url(#arrow)"/>
+    <path d="M526 60 H641 V78" marker-end="url(#arrow)"/>
+    <path d="M716 110 H756" marker-end="url(#arrow)"/>
   </g>
   <text x="16" y="220" font-family="Segoe UI, sans-serif" font-size="13" fill="#5c6770">Kafka, Flink, OpenSearch, MinIO, PostgreSQL, Grafana, and Kubernetes were not started.</text>
 </svg>
